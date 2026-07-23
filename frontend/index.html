@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KELP | AI-Powered Deal Flow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css?v=20260202v9">
+    <!-- Chart.js for Market Intelligence visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Universal Vibrant Background -->
+    <script src="/static/ma-animation.js"></script>
+</head>
+
+<body>
+    <!-- Animated Background (Canvas injected by JS, old elements removed) -->
+    <div class="vignette"
+        style="position:fixed; inset:0; pointer-events:none; background:radial-gradient(circle at center, transparent 0%, #0d0814 100%); z-index:-1;">
+    </div>
+
+    <!-- Main App Container -->
+    <div class="main-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span>History</span>
+                <button class="btn-icon" onclick="loadJobs()" title="Refresh"
+                    style="width: 24px; height: 24px; font-size: 1rem;">↻</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+        </aside>
+        <div class="app-container" style="margin: 0; max-width: 100%; padding: 0;">
+            <!-- Header -->
+            <header class="header">
+                <div class="logo">
+                    <div class="logo-icon" onclick="window.location.href='/'" style="cursor: pointer;"
+                        title="Back to Landing Page">
+                        <svg viewBox="0 0 40 40" fill="none">
+                            <path d="M20 4L36 12V28L20 36L4 28V12L20 4Z" stroke="url(#logoGrad)" stroke-width="2"
+                                fill="none" />
+                            <path d="M20 12L28 16V24L20 28L12 24V16L20 12Z" fill="url(#logoGrad)" />
+                            <defs>
+                                <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FF6B8A" />
+                                    <stop offset="100%" stop-color="#FF9F5A" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <a href="/" style="text-decoration: none; display: flex; flex-direction: column;">
+                        <span class="logo-text">KELP</span>
+                        <span class="logo-tagline">Deal Flow Intelligence</span>
+                    </a>
+                </div>
+                <div class="header-actions" style="display: flex; align-items: center; gap: 1rem;">
+                    <a href="/" class="back-to-home-btn" style="
+                        display: flex;
+                        align-items: center;
+                        gap: 0.5rem;
+                        padding: 0.5rem 1rem;
+                        background: linear-gradient(135deg, rgba(255,107,138,0.15), rgba(0,188,212,0.15));
+                        border: 1px solid rgba(255,107,138,0.3);
+                        border-radius: 8px;
+                        color: #FF6B8A;
+                        text-decoration: none;
+                        font-size: 0.85rem;
+                        font-weight: 500;
+                        transition: all 0.3s ease;
+                    " onmouseover="this.style.background='linear-gradient(135deg, rgba(255,107,138,0.25), rgba(0,188,212,0.25))'; this.style.transform='translateY(-2px)';"
+                       onmouseout="this.style.background='linear-gradient(135deg, rgba(255,107,138,0.15), rgba(0,188,212,0.15))'; this.style.transform='translateY(0)';">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                        Back to Home
+                    </a>
+                    <div class="status-indicator" id="aiStatus">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Janus AI Ready</span>
+                    </div>
+                </div>
+            </header>
+
+            <nav class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('generator', this)">Generator</button>
+                <button class="nav-tab" onclick="switchTab('market', this)">Market Intel</button>
+            </nav>
+
+            <div id="tab-generator">
+
+                <!-- Main Content -->
+                <main class="main-content">
+                    <!-- Hero Section -->
+                    <section class="hero" id="heroSection">
+                        <h1 class="hero-title">
+                            <span class="gradient-text">AI-Powered</span> Investment Teasers
+                        </h1>
+                        <p class="hero-subtitle">
+                            Transform company data into institutional-grade M&A presentations in seconds.
+                            Powered by Janus Pro 7B with GPU acceleration.
+                        </p>
+                    </section>
+
+                    <!-- Upload Section -->
+                    <section class="upload-section glass-card" id="uploadSection">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="17 8 12 3 7 8" />
+                                    <line x1="12" y1="3" x2="12" y2="15" />
+                                </svg>
+                            </div>
+                            <h2>Upload Company Data</h2>
+                            <span class="badge"
+                                style="background: linear-gradient(135deg, #FF6B8A, #00BCD4); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; margin-left: 0.5rem;">
+                                Multi-File • Any Format
+                            </span>
+                        </div>
+
+                        <div class="upload-zone" id="dropZone">
+                            <div class="upload-icon">
+                                <svg viewBox="0 0 64 64" fill="none">
+                                    <circle cx="32" cy="32" r="28" stroke="url(#uploadGrad)" stroke-width="2"
+                                        stroke-dasharray="8 4" />
+                                    <path d="M32 20v24M20 32h24" stroke="url(#uploadGrad)" stroke-width="3"
+                                        stroke-linecap="round" />
+                                    <defs>
+                                        <linearGradient id="uploadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#FF6B8A" />
+                                            <stop offset="100%" stop-color="#00BCD4" />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                            </div>
+                            <h3>Drop your company files here</h3>
+                            <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0.5rem 0;">
+                                📁 <strong>Multiple files</strong> • Any format • Messy data OK
+                            </p>
+                            <p style="font-size: 0.8rem; opacity: 0.7; margin: 0.5rem 0;">
+                                PDF, Excel, CSV, JSON, Word, Images, Archives, Text files...
+                            </p>
+                            <input type="file" id="fileInput" multiple accept="*/*" hidden>
+                            <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">
+                                Browse Files
+                            </button>
+                        </div>
+
+                        <!-- Multi-File Preview -->
+                        <div class="files-preview" id="filesPreview" style="display: none;">
+                            <div class="files-preview-header"
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <div>
+                                    <span class="files-count" id="filesCount"
+                                        style="color: var(--accent-cyan); font-weight: 600;">0 files</span>
+                                    <span class="files-total-size" id="filesTotalSize"
+                                        style="color: var(--text-muted); margin-left: 0.5rem;"></span>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <button class="btn btn-secondary btn-sm" onclick="analyzeFiles()"
+                                        style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+                                        🔍 Analyze
+                                    </button>
+                                    <button class="btn btn-secondary btn-sm" onclick="addMoreFiles()"
+                                        style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+                                        ➕ Add More
+                                    </button>
+                                    <button class="btn-icon" onclick="clearAllFiles()"
+                                        style="color: var(--accent-pink);">✕</button>
+                                </div>
+                            </div>
+                            <div class="files-list" id="filesList" style="max-height: 200px; overflow-y: auto;">
+                                <!-- Files will be listed here -->
+                            </div>
+                            <div class="files-analysis" id="filesAnalysis"
+                                style="display: none; margin-top: 1rem; padding: 1rem; background: rgba(0, 188, 212, 0.1); border-radius: 8px; border: 1px solid rgba(0, 188, 212, 0.2);">
+                                <div class="analysis-loading" id="analysisLoading"
+                                    style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <div class="mini-spinner"></div>
+                                    <span>AI analyzing files...</span>
+                                </div>
+                                <div class="analysis-results" id="analysisResults" style="display: none;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Supported Formats Info -->
+                        <div class="supported-formats"
+                            style="margin-top: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+                            <div style="display: flex; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap;">
+                                <span
+                                    style="color: var(--accent-pink); font-weight: 600; white-space: nowrap;">Supported:</span>
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                    <span class="format-tag" title="PDF, Word, Markdown, Text">📄 Documents</span>
+                                    <span class="format-tag" title="Excel, CSV, TSV">📊 Spreadsheets</span>
+                                    <span class="format-tag" title="JSON, XML, YAML">📁 Data files</span>
+                                    <span class="format-tag" title="JPG, PNG - OCR extraction">🖼️ Images</span>
+                                    <span class="format-tag" title="ZIP - all contents processed">📦 Archives</span>
+                                    <span class="format-tag" title="PowerPoint files">📽️ Presentations</span>
+                                    <span class="format-tag" title="AI handles messy data">🤖 Any text file</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI-Generated Prompt Recommendations (Deep Multi-File Analysis) -->
+                        <div class="prompt-recommendations" id="promptRecommendations" style="display: none;">
+                            <div class="recommendations-header"
+                                style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span class="recommendations-icon">✨</span>
+                                    <span class="recommendations-title">AI-Suggested Analysis Prompts</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <span class="recommendations-subtitle" style="font-size: 0.8rem;">Click to use •
+                                        Powered by Janus</span>
+                                    <button class="btn btn-secondary btn-sm" onclick="refreshRecommendations()"
+                                        style="font-size: 0.75rem; padding: 0.3rem 0.6rem; opacity: 0.8;"
+                                        title="Re-analyze all files for new suggestions">
+                                        🔄 Refresh
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="recommendations-loading" id="promptsLoading"
+                                style="display: flex; align-items: center; gap: 0.5rem; padding: 1rem; color: var(--text-muted);">
+                                <div class="mini-spinner"></div>
+                                <span>Deep analyzing document content...</span>
+                            </div>
+                            <div id="dataInsightsSummary"></div>
+                            <div class="recommendations-list" id="promptsList"></div>
+                        </div>
+                    </section>
+
+                    <!-- Configuration Section -->
+                    <section class="config-section glass-card" id="configSection">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path
+                                        d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+                                </svg>
+                            </div>
+                            <h2>Research Configuration</h2>
+                        </div>
+
+                        <div class="config-grid">
+                            <!-- NEW: Custom Analysis Prompt - Main Focus -->
+                            <div class="config-item full-width"
+                                style="background: linear-gradient(135deg, rgba(233, 30, 99, 0.1), rgba(0, 188, 212, 0.1)); border-radius: 12px; padding: 1rem; border: 1px solid rgba(233, 30, 99, 0.3);">
+                                <label style="color: var(--accent-pink); font-weight: 600;">
+                                    🎯 Analysis Focus (Optional)
+                                    <span
+                                        style="font-weight: 400; font-size: 0.85rem; color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                                        When provided, ALL content will center around this specific query
+                                    </span>
+                                </label>
+                                <textarea id="customAnalysisPrompt" class="input-field" rows="2"
+                                    placeholder="e.g., 'Analyze growth potential and market expansion opportunities' or 'Focus on competitive positioning and market share'"></textarea>
+                            </div>
+
+                            <div class="config-item">
+                                <label>Company Website (Optional)</label>
+                                <input type="url" id="companyUrl" placeholder="https://company.com" class="input-field">
+                            </div>
+
+                            <div class="config-item">
+                                <label>Sector Hint</label>
+                                <select id="sectorHint" class="input-field">
+                                    <option value="">Auto-detect</option>
+                                    <option value="manufacturing">Manufacturing & Industrials</option>
+                                    <option value="technology">Technology & IT Services</option>
+                                    <option value="pharma">Pharmaceuticals & Healthcare</option>
+                                    <option value="logistics">Logistics & Supply Chain</option>
+                                    <option value="electronics">Electronics & Defense</option>
+                                    <option value="consumer">Consumer & Retail</option>
+                                    <option value="entertainment">Entertainment & Media</option>
+                                </select>
+                            </div>
+
+                            <!-- NEW: Analysis Depth Selector -->
+                            <div class="config-item">
+                                <label>Analysis Depth</label>
+                                <select id="analysisDepth" class="input-field">
+                                    <option value="quick">Quick (5 sources)</option>
+                                    <option value="standard">Standard (10 sources)</option>
+                                    <option value="thorough" selected>Thorough (15 sources)</option>
+                                    <option value="exhaustive">Exhaustive (25+ sources)</option>
+                                </select>
+                            </div>
+
+                            <!-- NEW: Focus Areas Multi-Select -->
+                            <div class="config-item">
+                                <label>Priority Focus Areas</label>
+                                <div class="focus-areas-grid">
+                                    <label class="focus-chip">
+                                        <input type="checkbox" value="financials" class="focus-area-check">
+                                        <span>💰 Financials</span>
+                                    </label>
+                                    <label class="focus-chip">
+                                        <input type="checkbox" value="growth" class="focus-area-check">
+                                        <span>📈 Growth</span>
+                                    </label>
+                                    <label class="focus-chip">
+                                        <input type="checkbox" value="market_position" class="focus-area-check">
+                                        <span>🎯 Market Position</span>
+                                    </label>
+                                    <label class="focus-chip">
+                                        <input type="checkbox" value="risks" class="focus-area-check">
+                                        <span>⚠️ Risks</span>
+                                    </label>
+                                    <label class="focus-chip">
+                                        <input type="checkbox" value="competition" class="focus-area-check">
+                                        <span>🏆 Competition</span>
+                                    </label>
+                                    <label class="focus-chip">
+                                        <input type="checkbox" value="technology" class="focus-area-check">
+                                        <span>🔧 Technology</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="config-item full-width">
+                                <label>Additional Research Topics</label>
+                                <textarea id="customPrompts" class="input-field" rows="2"
+                                    placeholder="Enter specific topics to research (e.g., 'market share in India', 'competitor analysis')"></textarea>
+                            </div>
+
+                            <div class="config-toggles">
+                                <label class="toggle-item">
+                                    <input type="checkbox" id="includeNews" checked>
+                                    <span class="toggle-slider"></span>
+                                    <span>Include Recent News</span>
+                                </label>
+                                <label class="toggle-item">
+                                    <input type="checkbox" id="includeCompetitors" checked>
+                                    <span class="toggle-slider"></span>
+                                    <span>Competitor Analysis</span>
+                                </label>
+                                <label class="toggle-item">
+                                    <input type="checkbox" id="deepResearch" checked>
+                                    <span class="toggle-slider"></span>
+                                    <span>Deep Web Research</span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Generate Button -->
+                    <button class="btn btn-primary btn-generate" id="generateBtn" onclick="startGeneration()">
+                        <span class="btn-icon">🚀</span>
+                        <span class="btn-text">Generate Investment Teaser</span>
+                        <div class="btn-glow"></div>
+                    </button>
+
+                    <!-- Progress Section -->
+                    <section class="progress-section glass-card" id="progressSection" style="display: none;">
+                        <div class="progress-header">
+                            <h2>Generating Your Investment Teaser</h2>
+                            <span class="progress-time" id="elapsedTime">0:00</span>
+                        </div>
+
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="progressBar">
+                                <div class="progress-fill"></div>
+                                <div class="progress-glow"></div>
+                            </div>
+                            <span class="progress-percent" id="progressPercent">0%</span>
+                        </div>
+
+                        <!-- 🔮 PROFESSIONAL PIPELINE STATE MACHINE -->
+                        <div class="pipeline-state-machine" id="pipelineStateMachine">
+                            <!-- Pipeline Header -->
+                            <div class="pipeline-header">
+                                <div class="pipeline-title">
+                                    <span class="pipeline-icon">◉</span>
+                                    <span>INTELLIGENCE PIPELINE</span>
+                                    <span class="pipeline-status" id="pipelineStatus">INITIALIZING</span>
+                                </div>
+                                <div class="pipeline-metrics">
+                                    <div class="metric-item">
+                                        <span class="metric-label">Data Points</span>
+                                        <span class="metric-value" id="metricDataPoints">0</span>
+                                    </div>
+                                    <div class="metric-item">
+                                        <span class="metric-label">Sources</span>
+                                        <span class="metric-value" id="metricSources">0</span>
+                                    </div>
+                                    <div class="metric-item">
+                                        <span class="metric-label">Confidence</span>
+                                        <span class="metric-value" id="metricConfidence">--</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- State Machine Grid -->
+                            <div class="state-machine-grid">
+                                <!-- State 1: Private Data Ingestion -->
+                                <div class="state-node" id="statePrivate" data-state="pending">
+                                    <div class="state-indicator"></div>
+                                    <div class="state-content">
+                                        <div class="state-header">
+                                            <span class="state-number">01</span>
+                                            <span class="state-name">PRIVATE DATA</span>
+                                        </div>
+                                        <div class="state-stream" id="streamPrivate">
+                                            <div class="stream-placeholder">Awaiting files...</div>
+                                        </div>
+                                        <div class="state-stats">
+                                            <span id="privateFileCount">0 files</span>
+                                            <span id="privateDataSize">0 KB</span>
+                                        </div>
+                                    </div>
+                                    <div class="state-connector right"></div>
+                                </div>
+
+                                <!-- State 2: Public Data Aggregation -->
+                                <div class="state-node" id="statePublic" data-state="pending">
+                                    <div class="state-indicator"></div>
+                                    <div class="state-content">
+                                        <div class="state-header">
+                                            <span class="state-number">02</span>
+                                            <span class="state-name">MARKET INTEL</span>
+                                        </div>
+                                        <div class="state-stream" id="streamPublic">
+                                            <div class="stream-placeholder">Awaiting connection...</div>
+                                        </div>
+                                        <div class="state-stats">
+                                            <span id="publicNewsCount">0 articles</span>
+                                            <span id="publicStockCount">0 stocks</span>
+                                        </div>
+                                    </div>
+                                    <div class="state-connector left"></div>
+                                    <div class="state-connector right"></div>
+                                </div>
+
+                                <!-- State 3: Data Fusion -->
+                                <div class="state-node fusion" id="stateFusion" data-state="pending">
+                                    <div class="state-indicator"></div>
+                                    <div class="state-content">
+                                        <div class="state-header">
+                                            <span class="state-number">03</span>
+                                            <span class="state-name">DATA FUSION</span>
+                                        </div>
+                                        <div class="state-stream" id="streamFusion">
+                                            <div class="stream-placeholder">Awaiting data...</div>
+                                        </div>
+                                        <div class="state-stats">
+                                            <span id="fusionInsights">0 insights</span>
+                                            <span id="fusionScore">--% match</span>
+                                        </div>
+                                    </div>
+                                    <div class="state-connector left"></div>
+                                    <div class="state-connector right"></div>
+                                </div>
+
+                                <!-- State 4: AI Synthesis -->
+                                <div class="state-node" id="stateAI" data-state="pending">
+                                    <div class="state-indicator"></div>
+                                    <div class="state-content">
+                                        <div class="state-header">
+                                            <span class="state-number">04</span>
+                                            <span class="state-name">AI SYNTHESIS</span>
+                                        </div>
+                                        <div class="state-stream" id="streamAI">
+                                            <div class="stream-placeholder">Awaiting fusion...</div>
+                                        </div>
+                                        <div class="state-stats">
+                                            <span id="aiTokens">0 tokens</span>
+                                            <span id="aiModel">Janus Pro</span>
+                                        </div>
+                                    </div>
+                                    <div class="state-connector left"></div>
+                                    <div class="state-connector right"></div>
+                                </div>
+
+                                <!-- State 5: Output Generation -->
+                                <div class="state-node" id="stateOutput" data-state="pending">
+                                    <div class="state-indicator"></div>
+                                    <div class="state-content">
+                                        <div class="state-header">
+                                            <span class="state-number">05</span>
+                                            <span class="state-name">PPT OUTPUT</span>
+                                        </div>
+                                        <div class="state-stream" id="streamOutput">
+                                            <div class="stream-placeholder">Awaiting content...</div>
+                                        </div>
+                                        <div class="state-stats">
+                                            <span id="outputSlides">0 slides</span>
+                                            <span id="outputImages">0 images</span>
+                                        </div>
+                                    </div>
+                                    <div class="state-connector left"></div>
+                                </div>
+                            </div>
+
+                            <!-- Data Flow Visualization (Compact) -->
+                            <div class="data-flow-compact">
+                                <div class="flow-line" id="flowLine1"></div>
+                                <div class="flow-line" id="flowLine2"></div>
+                                <div class="flow-line" id="flowLine3"></div>
+                                <div class="flow-line" id="flowLine4"></div>
+                            </div>
+
+                            <!-- Current Operation Display -->
+                            <div class="current-operation" id="currentOperation">
+                                <div class="operation-indicator"></div>
+                                <span class="operation-text" id="operationText">Initializing pipeline...</span>
+                            </div>
+                        </div>
+
+                        <!-- 💡 SUGGESTION DASHBOARD (Appears after data ingestion) -->
+                        <div class="suggestion-dashboard" id="suggestionDashboard" style="display: none;">
+                            <div class="suggestion-header">
+                                <div class="suggestion-title">
+                                    <span class="suggestion-icon">💡</span>
+                                    <span>Analysis Focus (Optional)</span>
+                                </div>
+                                <div class="suggestion-subtitle">
+                                    Guide the AI to emphasize specific aspects in your investment teaser
+                                </div>
+                            </div>
+
+                            <div class="suggestion-content">
+                                <!-- Data Summary -->
+                                <div class="ingested-data-summary">
+                                    <div class="summary-title">Data Ingested So Far</div>
+                                    <div class="summary-grid">
+                                        <div class="summary-item private">
+                                            <span class="summary-icon">📁</span>
+                                            <span class="summary-label">Private</span>
+                                            <span class="summary-value" id="summaryPrivate">--</span>
+                                        </div>
+                                        <div class="summary-item public">
+                                            <span class="summary-icon">🌐</span>
+                                            <span class="summary-label">Public</span>
+                                            <span class="summary-value" id="summaryPublic">--</span>
+                                        </div>
+                                        <div class="summary-item entities">
+                                            <span class="summary-icon">🏷️</span>
+                                            <span class="summary-label">Entities</span>
+                                            <span class="summary-value" id="summaryEntities">--</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Suggestion Input -->
+                                <div class="suggestion-input-area">
+                                    <label class="suggestion-label">
+                                        What should the analysis focus on?
+                                        <span class="optional-badge">OPTIONAL</span>
+                                    </label>
+                                    <textarea id="midPipelineSuggestion" class="suggestion-textarea"
+                                        placeholder="e.g., 'Focus on international expansion potential and competitor analysis in Southeast Asian markets' or 'Emphasize the technology moat and R&D capabilities' or 'Highlight ESG initiatives and sustainability metrics'..."
+                                        rows="3"></textarea>
+                                    <div class="suggestion-hints">
+                                        <span class="hint-item"
+                                            onclick="applySuggestionHint('growth potential and market expansion')">📈
+                                            Growth Focus</span>
+                                        <span class="hint-item"
+                                            onclick="applySuggestionHint('competitive positioning and market share')">🎯
+                                            Competition</span>
+                                        <span class="hint-item"
+                                            onclick="applySuggestionHint('financial health and profitability metrics')">💰
+                                            Financials</span>
+                                        <span class="hint-item"
+                                            onclick="applySuggestionHint('technology and innovation capabilities')">🔧
+                                            Technology</span>
+                                        <span class="hint-item"
+                                            onclick="applySuggestionHint('risk factors and mitigation strategies')">⚠️
+                                            Risks</span>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="suggestion-actions">
+                                    <button class="btn btn-ghost suggestion-skip" onclick="skipSuggestion()">
+                                        Skip & Continue →
+                                    </button>
+                                    <button class="btn btn-primary suggestion-apply" onclick="applySuggestion()">
+                                        Apply Focus & Continue
+                                    </button>
+                                </div>
+
+                                <!-- Timer -->
+                                <div class="suggestion-timer" id="suggestionTimer">
+                                    Auto-continuing in <span id="suggestionCountdown">30</span>s...
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="progress-stages">
+                            <div class="stage" id="stage-1">
+                                <div class="stage-icon">📥</div>
+                                <span>Data Ingestion</span>
+                            </div>
+                            <div class="stage" id="stage-2">
+                                <div class="stage-icon">🔍</div>
+                                <span>Web Research</span>
+                            </div>
+                            <div class="stage" id="stage-3">
+                                <div class="stage-icon">🧠</div>
+                                <span>AI Analysis</span>
+                            </div>
+                            <div class="stage" id="stage-4">
+                                <div class="stage-icon">🖼️</div>
+                                <span>Image Sourcing</span>
+                            </div>
+                            <div class="stage" id="stage-5">
+                                <div class="stage-icon">📊</div>
+                                <span>PPT Generation</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-log" id="progressLog">
+                            <div class="log-entry">
+                                <span class="log-time">00:00</span>
+                                <span class="log-message">Starting pipeline...</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Result Section -->
+                    <section class="result-section glass-card" id="resultSection" style="display: none;">
+                        <div class="result-header">
+                            <div class="result-icon success">✓</div>
+                            <h2>Investment Teaser Ready!</h2>
+                        </div>
+
+                        <div class="result-preview">
+                            <div class="preview-card">
+                                <div class="preview-header">
+                                    <span class="codename" id="resultCodename">Project Aurora</span>
+                                    <span class="sector-badge" id="resultSector">Technology</span>
+                                </div>
+                                <div class="preview-stats">
+                                    <div class="stat">
+                                        <span class="stat-value" id="resultSlides">5</span>
+                                        <span class="stat-label">Slides</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-value" id="resultImages">7</span>
+                                        <span class="stat-label">Images</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-value" id="resultTime">45s</span>
+                                        <span class="stat-label">Generated</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide Preview Section -->
+                        <div class="slide-preview-section" id="slidePreviewSection" style="margin: 1.5rem 0;">
+                            <h3 style="margin-bottom: 1rem; color: var(--accent-cyan);">📑 Slide Preview</h3>
+                            <div class="slides-carousel" id="slidesCarousel">
+                                <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                                    <div class="spinner"
+                                        style="width: 30px; height: 30px; border: 2px solid rgba(255,255,255,0.1); border-top-color: var(--accent-cyan); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem;">
+                                    </div>
+                                    Loading preview...
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-actions">
+                            <button class="btn btn-primary" id="previewFullBtn" onclick="openFullPreview()">
+                                <span>👁️ Full Preview</span>
+                            </button>
+                            <button class="btn btn-primary" id="downloadPptBtn">
+                                <span>📥 Download PPT</span>
+                            </button>
+                            <button class="btn btn-secondary" id="downloadCitationBtn">
+                                <span>📋 Download Citations</span>
+                            </button>
+                            <button class="btn btn-ghost" onclick="resetApp()">
+                                <span>🔄 Generate Another</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Full Preview Modal -->
+                    <div id="previewModal" class="preview-modal" style="display: none;">
+                        <div class="preview-modal-content">
+                            <div class="preview-modal-header">
+                                <h2 id="previewModalTitle">Presentation Preview</h2>
+                                <button class="btn-close" onclick="closePreviewModal()">✕</button>
+                            </div>
+                            <div class="preview-modal-body" id="previewModalBody">
+                                <!-- Slides will be rendered here -->
+                            </div>
+                            <div class="preview-modal-footer">
+                                <button class="btn btn-secondary" onclick="closePreviewModal()">Close</button>
+                                <button class="btn btn-primary" id="modalDownloadBtn">📥 Download PPT</button>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div><!-- end tab-generator -->
+
+            <div id="tab-market" style="display: none; padding: 2rem;">
+                <!-- Header with Sector Filter -->
+                <div class="section-header" style="margin-bottom: 2rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <h2
+                                style="font-size: 2rem; background: linear-gradient(135deg, #ff6b8a, #00bcd4); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                📊 Live Market Intelligence
+                            </h2>
+                            <p style="color: rgba(255,255,255,0.6); margin-top: 0.5rem;">
+                                Real-time M&A analytics powered by AI • <span id="lastUpdateTime"
+                                    style="color: #4CAF50;">Updated just now</span>
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 0.75rem; align-items: center;">
+                            <select id="marketSectorFilter" onchange="loadMarketIntelligence()"
+                                style="padding: 0.75rem 1rem; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 0.95rem; min-width: 200px;">
+                                <option value="all">All Sectors</option>
+                                <option value="technology">Technology & IT Services</option>
+                                <option value="manufacturing">Manufacturing & Industrials</option>
+                                <option value="healthcare">Healthcare & Pharma</option>
+                                <option value="logistics">Logistics & Supply Chain</option>
+                                <option value="financial">Financial Services</option>
+                                <option value="entertainment">Media & Entertainment</option>
+                                <option value="ecommerce">E-Commerce & Retail</option>
+                                <option value="automotive">Automotive & EV</option>
+                            </select>
+                            <button onclick="loadMarketIntelligence(true)" class="btn btn-secondary"
+                                style="padding: 0.75rem 1.25rem;">
+                                🔄 Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Pulse - Live Ticker -->
+                <div class="glass-card" style="padding: 1rem 1.5rem; margin-bottom: 1.5rem; overflow: hidden;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span style="color: #ff6b8a; font-weight: 600; white-space: nowrap;">🔴 LIVE</span>
+                        <div id="marketTicker" style="overflow: hidden; flex: 1;">
+                            <div class="ticker-content"
+                                style="display: flex; gap: 3rem; animation: ticker 30s linear infinite; white-space: nowrap;">
+                                <span>📈 <strong>Tech M&A</strong> up 18.2% YTD</span>
+                                <span>💰 <strong>$847B</strong> total deal value globally</span>
+                                <span>🎯 <strong>PE/VC</strong> activity at 5-year high</span>
+                                <span>🌏 <strong>India</strong> #3 destination for cross-border M&A</span>
+                                <span>⚡ <strong>EV sector</strong> deals surge 85%</span>
+                                <span>🏥 <strong>Healthcare</strong> multiples at 13.8x EV/EBITDA</span>
+                                <span>📦 <strong>Logistics</strong> CAGR forecast at 15.2%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Metrics Dashboard -->
+                <div id="marketMetricsDashboard" class="glass-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="color: var(--accent-cyan); margin: 0;">📈 Key Market Indicators</h3>
+                        <div id="marketSentiment"
+                            style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: rgba(76,175,80,0.1); border-radius: 20px; border: 1px solid rgba(76,175,80,0.3);">
+                            <span style="font-size: 1.2rem;">🟢</span>
+                            <span style="color: #4CAF50; font-weight: 600;">Bullish</span>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem;">
+                        <div class="metric-card"
+                            style="background: linear-gradient(135deg, rgba(0,188,212,0.1), rgba(0,188,212,0.05)); padding: 1.25rem; border-radius: 12px; border-left: 3px solid #00bcd4;">
+                            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6);">Deal Volume (YTD)</div>
+                            <div id="metricDealVolume" style="font-size: 1.6rem; font-weight: 700; color: #00bcd4;">--
+                            </div>
+                            <div id="metricDealTrend" style="font-size: 0.75rem; color: #4CAF50;">↑ Loading...</div>
+                        </div>
+                        <div class="metric-card"
+                            style="background: linear-gradient(135deg, rgba(255,107,138,0.1), rgba(255,107,138,0.05)); padding: 1.25rem; border-radius: 12px; border-left: 3px solid #ff6b8a;">
+                            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6);">Total Deal Value</div>
+                            <div id="metricDealValue" style="font-size: 1.6rem; font-weight: 700; color: #ff6b8a;">--
+                            </div>
+                            <div id="metricValueTrend" style="font-size: 0.75rem; color: #4CAF50;">↑ Loading...</div>
+                        </div>
+                        <div class="metric-card"
+                            style="background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,215,0,0.05)); padding: 1.25rem; border-radius: 12px; border-left: 3px solid #FFD700;">
+                            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6);">Avg. Multiple</div>
+                            <div id="metricAvgMultiple" style="font-size: 1.6rem; font-weight: 700; color: #FFD700;">--
+                            </div>
+                            <div id="metricMultipleTrend" style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">
+                                EV/EBITDA</div>
+                        </div>
+                        <div class="metric-card"
+                            style="background: linear-gradient(135deg, rgba(76,175,80,0.1), rgba(76,175,80,0.05)); padding: 1.25rem; border-radius: 12px; border-left: 3px solid #4CAF50;">
+                            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6);">Market CAGR</div>
+                            <div id="metricCAGR" style="font-size: 1.6rem; font-weight: 700; color: #4CAF50;">--</div>
+                            <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">5-Year Forecast</div>
+                        </div>
+                        <div class="metric-card"
+                            style="background: linear-gradient(135deg, rgba(156,39,176,0.1), rgba(156,39,176,0.05)); padding: 1.25rem; border-radius: 12px; border-left: 3px solid #9c27b0;">
+                            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6);">PE Dry Powder</div>
+                            <div id="metricDryPowder" style="font-size: 1.6rem; font-weight: 700; color: #9c27b0;">$2.8T
+                            </div>
+                            <div style="font-size: 0.75rem; color: #4CAF50;">↑ Record High</div>
+                        </div>
+                        <div class="metric-card"
+                            style="background: linear-gradient(135deg, rgba(255,152,0,0.1), rgba(255,152,0,0.05)); padding: 1.25rem; border-radius: 12px; border-left: 3px solid #FF9800;">
+                            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6);">Avg. Premium</div>
+                            <div id="metricPremium" style="font-size: 1.6rem; font-weight: 700; color: #FF9800;">32.5%
+                            </div>
+                            <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Control Premium</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🧠 AI ANALYSIS & MARKET STOCKS SECTION -->
+                <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- AI Market Analysis -->
+                    <div class="glass-card"
+                        style="padding: 1.5rem; border: 1px solid rgba(156,39,176,0.3); background: linear-gradient(135deg, rgba(156,39,176,0.05), rgba(0,188,212,0.05));">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="color: #9c27b0; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                                🧠 AI Market Analysis
+                                <span id="aiStatusBadge"
+                                    style="font-size: 0.7rem; padding: 0.25rem 0.5rem; background: rgba(76,175,80,0.2); color: #4CAF50; border-radius: 12px;">AI
+                                    Active</span>
+                            </h3>
+                            <span id="analysisSource" style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Janus AI
+                                + Web Intel</span>
+                        </div>
+                        <div id="aiAnalysisContent"
+                            style="font-size: 0.9rem; line-height: 1.7; color: rgba(255,255,255,0.85);">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted);">
+                                <div class="mini-spinner"></div>
+                                <span>AI analyzing market conditions...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Stock Prices -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3
+                            style="margin-bottom: 1rem; color: #00bcd4; display: flex; align-items: center; justify-content: space-between;">
+                            <span>📊 Sector Stocks</span>
+                            <span id="stockUpdateTime"
+                                style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">--</span>
+                        </h3>
+                        <div id="stockPrices"
+                            style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 400px; overflow-y: auto;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Predictions & Market Indices -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- AI Predictions -->
+                    <div class="glass-card" style="padding: 1.5rem; border: 1px solid rgba(255,215,0,0.3);">
+                        <h3 style="margin-bottom: 1rem; color: #FFD700;">🔮 AI Predictions & Forecasts</h3>
+                        <div id="aiPredictions" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Market Indices -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #4CAF50;">📈 Market Indices</h3>
+                        <div id="marketIndices" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Deals & Sector Heatmap Row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- Top Deals This Week -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #FFD700;">🏆 Top Deals This Week</h3>
+                        <div id="topDeals" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Sector Heatmap -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: var(--accent-pink);">🌡️ Sector Activity Heatmap</h3>
+                        <div id="sectorHeatmap"
+                            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section - Row 1: Activity & Distribution -->
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- Deal Activity Chart -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="color: var(--accent-cyan); margin: 0;">📊 Deal Activity Trend</h3>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <span style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">🖱️ Scroll to zoom</span>
+                                <select id="chartTimeRange" onchange="updateDealChart()"
+                                    style="padding: 0.4rem 0.8rem; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 0.85rem;">
+                                    <option value="12m">90 Days (Daily)</option>
+                                    <option value="6m">60 Days</option>
+                                    <option value="3m">30 Days</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="dealActivityChart" style="height: 280px; position: relative;">
+                            <canvas id="dealChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Deal Type Distribution -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: var(--accent-pink);">💹 Deal Type Distribution</h3>
+                        <div id="multiplesChart" style="height: 250px; position: relative;">
+                            <canvas id="sectorChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section - Row 2: Size Distribution & YoY Comparison -->
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- Deal Size Distribution -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #FFD700;">📏 Deal Size Distribution</h3>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="dealSizeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- YoY Comparison -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #4CAF50;">📈 Year-over-Year Comparison</h3>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="yoyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section - Row 3: Valuation Multiples & Sector Performance -->
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- Valuation Multiples Radar -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #9c27b0;">🎯 Valuation Multiples by Sector</h3>
+                        <div style="height: 280px; position: relative;">
+                            <canvas id="valuationRadarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Sector Performance Index -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #FF9800;">🔥 Sector Performance Index</h3>
+                        <div style="height: 280px; position: relative;">
+                            <canvas id="sectorPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section - Row 4: Regional Flow & Weekly Activity -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- Regional Deal Flow Chart -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #00bcd4;">🌍 Regional Deal Flow ($B)</h3>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="regionalFlowChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Activity -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #ff6b8a;">📅 Weekly Activity (Last 8 Weeks)</h3>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="weeklyActivityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Geographic Deal Flow & Investment Themes -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- Geographic Distribution -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #4CAF50;">🌍 Geographic Deal Flow</h3>
+                        <div id="geoDistribution" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Investment Themes -->
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; color: #9c27b0;">🎯 Hot Investment Themes</h3>
+                        <div id="investmentThemes" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Trends & Insights -->
+                <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem; color: #FFD700;">🔥 Key Market Trends</h3>
+                    <div id="marketTrends"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                        <div class="trend-skeleton"
+                            style="background: rgba(255,255,255,0.02); height: 80px; border-radius: 8px; animation: pulse 1.5s infinite;">
+                        </div>
+                        <div class="trend-skeleton"
+                            style="background: rgba(255,255,255,0.02); height: 80px; border-radius: 8px; animation: pulse 1.5s infinite;">
+                        </div>
+                        <div class="trend-skeleton"
+                            style="background: rgba(255,255,255,0.02); height: 80px; border-radius: 8px; animation: pulse 1.5s infinite;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Deal Feed & News -->
+                <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- Live Deal Feed -->
+                    <div class="glass-card" style="padding: 1.5rem; max-height: 500px; overflow-y: auto;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="color: #ff6b8a; margin: 0;">⚡ Live Deal Feed</h3>
+                            <span class="live-indicator"
+                                style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; color: #4CAF50;">
+                                <span
+                                    style="width: 8px; height: 8px; background: #4CAF50; border-radius: 50%; animation: blink 1s infinite;"></span>
+                                Live
+                            </span>
+                        </div>
+                        <div id="liveDealFeed" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- News Section -->
+                    <div>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="color: var(--accent-cyan); margin: 0;">📰 Breaking News & Analysis</h3>
+                            <span id="newsCount"
+                                style="color: rgba(255,255,255,0.5); font-size: 0.85rem;">Loading...</span>
+                        </div>
+                        <div class="news-grid" id="marketNews" style="max-height: 450px; overflow-y: auto;">
+                            <div class="loading-placeholder"
+                                style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">
+                                <div class="spinner"
+                                    style="width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #00bcd4; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem;">
+                                </div>
+                                <p>Searching live M&A news...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== DATA SOURCES SECTION ========== -->
+                <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="color: #00bcd4; margin: 0;">🔗 Live Data Sources</h3>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <span id="sourceCount" style="color: rgba(255,255,255,0.5); font-size: 0.85rem;">Loading sources...</span>
+                            <span class="live-indicator" style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; color: #4CAF50;">
+                                <span style="width: 8px; height: 8px; background: #4CAF50; border-radius: 50%; animation: blink 1s infinite;"></span>
+                                Live
+                            </span>
+                        </div>
+                    </div>
+                    <p style="color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-bottom: 1rem;">
+                        All sources used by AI for predictions, forecasts, and market analysis. Each source is fetched in real-time.
+                    </p>
+                    
+                    <!-- Source Categories -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                        <!-- News Sources -->
+                        <div style="background: rgba(0,188,212,0.05); border: 1px solid rgba(0,188,212,0.2); border-radius: 12px; padding: 1rem;">
+                            <h4 style="color: #00bcd4; margin-bottom: 0.75rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                                📰 News & Articles
+                                <span id="newsSourceCount" style="background: rgba(0,188,212,0.2); padding: 0.15rem 0.5rem; border-radius: 10px; font-size: 0.75rem;">0</span>
+                            </h4>
+                            <div id="newsSources" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="color: rgba(255,255,255,0.4); font-size: 0.8rem;">Loading news sources...</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stock Data Sources -->
+                        <div style="background: rgba(76,175,80,0.05); border: 1px solid rgba(76,175,80,0.2); border-radius: 12px; padding: 1rem;">
+                            <h4 style="color: #4CAF50; margin-bottom: 0.75rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                                📈 Stock & Market Data
+                                <span id="stockSourceCount" style="background: rgba(76,175,80,0.2); padding: 0.15rem 0.5rem; border-radius: 10px; font-size: 0.75rem;">0</span>
+                            </h4>
+                            <div id="stockSources" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="color: rgba(255,255,255,0.4); font-size: 0.8rem;">Loading stock sources...</div>
+                            </div>
+                        </div>
+                        
+                        <!-- AI Analysis Sources -->
+                        <div style="background: rgba(156,39,176,0.05); border: 1px solid rgba(156,39,176,0.2); border-radius: 12px; padding: 1rem;">
+                            <h4 style="color: #9c27b0; margin-bottom: 0.75rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                                🤖 AI & Analysis Engines
+                                <span id="aiSourceCount" style="background: rgba(156,39,176,0.2); padding: 0.15rem 0.5rem; border-radius: 10px; font-size: 0.75rem;">0</span>
+                            </h4>
+                            <div id="aiSources" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="color: rgba(255,255,255,0.4); font-size: 0.8rem;">Loading AI sources...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- All Sources Expandable List -->
+                    <details style="margin-top: 1rem;">
+                        <summary style="cursor: pointer; color: #FFD700; font-weight: 600; padding: 0.75rem; background: rgba(255,215,0,0.05); border-radius: 8px; border: 1px solid rgba(255,215,0,0.2);">
+                            📋 View All Sources (Click to Expand)
+                        </summary>
+                        <div id="allSourcesList" style="margin-top: 1rem; max-height: 400px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 1rem;">
+                            <div style="color: rgba(255,255,255,0.4); font-size: 0.8rem;">Loading all sources...</div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p>Powered by <strong>Janus Pro 7B</strong> • GPU Accelerated • Local AI</p>
+                <p class="footer-sub">Strictly Private & Confidential – Prepared by Kelp M&A Team</p>
+            </footer>
+        </div>
+    </div>
+
+    <style>
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes ticker {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .trend-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .trend-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .metric-card {
+            transition: transform 0.2s;
+        }
+
+        .metric-card:hover {
+            transform: scale(1.02);
+        }
+
+        #marketSectorFilter option {
+            background: #1a1225;
+            color: #fff;
+        }
+
+        .deal-item {
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            border-left: 3px solid #00bcd4;
+            transition: all 0.2s;
+        }
+
+        .deal-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .heatmap-cell {
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-tag {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .theme-tag:hover {
+            transform: scale(1.05);
+            filter: brightness(1.2);
+        }
+
+        .geo-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .geo-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.8s ease-out;
+        }
+
+        .ticker-content {
+            display: flex;
+            gap: 3rem;
+        }
+
+        #marketTicker:hover .ticker-content {
+            animation-play-state: paused;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .news-card {
+            animation: fadeIn 0.3s ease-out both;
+        }
+
+        @media (max-width: 900px) {
+            #tab-market>div[style*="grid-template-columns: 1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+
+            #tab-market>div[style*="grid-template-columns: 1fr 1.5fr"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+    <script src="/static/app.js?v=20260203v2"></script>
+</body>
+
+</html>

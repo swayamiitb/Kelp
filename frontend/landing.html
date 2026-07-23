@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KELP | Automated Deal Flow Pipeline</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/landing.css">
+</head>
+
+<body>
+    <!-- Dynamic M&A Network Background -->
+    <canvas id="ma-network"></canvas>
+    <div class="noise-overlay"></div>
+    <div class="vignette"></div>
+
+    <!-- Navigation -->
+    <nav class="nav glass-panel">
+        <div class="nav-logo">
+            <span class="logo-text">KELP</span>
+            <span class="logo-version">v5.0</span>
+        </div>
+        <div class="nav-links">
+            <a href="#problem" class="nav-link">The Gap</a>
+            <a href="#solution" class="nav-link">The Alchemy</a>
+            <a href="#demo" class="nav-link">Live Demo</a>
+        </div>
+        <div class="nav-cta">
+            <button onclick="window.location.href='/app'">
+                Launch Console <i class="ri-arrow-right-up-line"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Detailed Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="pulse"></span>
+                AI-Powered Investment Banking
+            </div>
+
+            <h1 class="hero-title">
+                <span class="line reveal-text">Knowledge Enhanced</span>
+                <span class="line reveal-text italic-accent">Lean Presentations</span>
+            </h1>
+
+            <p class="hero-subtitle reveal-text">
+                Transforming raw company data into
+                <span class="highlight">institutional-grade</span>
+                investment teasers in seconds.
+            </p>
+
+            <div class="hero-actions reveal-text">
+                <button class="btn-primary" onclick="window.location.href='/app'">
+                    <span class="btn-text">Start Deal Flow</span>
+                    <span class="btn-shine"></span>
+                </button>
+                <div class="hero-stat">
+                    <span class="stat-val">85%</span>
+                    <span class="stat-label">Faster Execution</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Handwritten Annotation -->
+        <div class="annotation annotation-hero">
+            <svg viewBox="0 0 120 120" class="arrow-svg">
+                <!-- Smooth curved arrow pointing down-left -->
+                <path d="M100,10 C80,10 60,40 40,80" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" />
+                <!-- Arrowhead -->
+                <path d="M40,80 L55,75 M40,80 L45,65" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" />
+            </svg>
+            <span class="handwritten">Powered by DeepSeek Janus</span>
+        </div>
+    </header>
+
+    <!-- Problem Section -->
+    <section id="problem" class="section problem-section">
+        <div class="container">
+            <div class="section-label">01 / The Friction</div>
+            <h2 class="section-heading">
+                The <span class="italic-accent">Manual Bottleneck</span> <br>
+                in Deal Flow.
+            </h2>
+
+            <div class="problem-grid">
+                <div class="problem-card glass-panel">
+                    <div class="card-icon"><i class="ri-time-line"></i></div>
+                    <h3>Time Intensive</h3>
+                    <p>Analysts spend 40+ hours manually parsing data rooms and formatting slides.</p>
+                </div>
+                <div class="problem-card glass-panel">
+                    <div class="card-icon"><i class="ri-eye-off-line"></i></div>
+                    <h3>Data Silos</h3>
+                    <p>Critical insights are buried in unstructured PDFs, hidden from standard tools.</p>
+                </div>
+                <div class="problem-card glass-panel">
+                    <div class="card-icon"><i class="ri-file-warning-line"></i></div>
+                    <h3>Format Fatigue</h3>
+                    <p>Inconsistent layouts and generic templates kill investor interest.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section id="solution" class="section solution-section">
+        <div class="container">
+            <div class="section-label">02 / The Alchemy</div>
+            <h2 class="section-heading">
+                From Raw Data to <br>
+                <span class="italic-accent">Strategic Insight</span>.
+            </h2>
+
+            <div class="pipeline-viz">
+                <div class="pipeline-step">
+                    <div class="step-icon glass-orbit">
+                        <i class="ri-file-shred-line"></i>
+                    </div>
+                    <span class="step-label">Ingestion</span>
+                </div>
+                <div class="connection-line"></div>
+                <div class="pipeline-step">
+                    <div class="step-icon glass-orbit">
+                        <i class="ri-brain-line"></i>
+                    </div>
+                    <span class="step-label">Janus Intelligence</span>
+                    <div class="annotation annotation-janus">
+                        <span class="handwritten">Multimodal Analysis</span>
+                    </div>
+                </div>
+                <div class="connection-line"></div>
+                <div class="pipeline-step">
+                    <div class="step-icon glass-orbit">
+                        <i class="ri-slideshow-line"></i>
+                    </div>
+                    <span class="step-label">Presentation</span>
+                </div>
+            </div>
+
+            <div class="feature-showcase glass-panel">
+                <div class="showcase-content">
+                    <h3>Dual-Engine Processing</h3>
+                    <ul class="feature-list">
+                        <li>
+                            <i class="ri-check-line"></i>
+                            <strong>Private Data Mining:</strong> Secure regex & NLP extraction from your files.
+                        </li>
+                        <li>
+                            <i class="ri-check-line"></i>
+                            <strong>Deep Web Research:</strong> Live market intel fusion (Competitors, News, Trends).
+                        </li>
+                        <li>
+                            <i class="ri-check-line"></i>
+                            <strong>Visual Synthesis:</strong> AI-driven image selection and chart generation.
+                        </li>
+                    </ul>
+                </div>
+                <div class="showcase-visual">
+                    <!-- Abstraction of the engine -->
+                    <div class="engine-core">
+                        <div class="core-ring"></div>
+                        <div class="core-center"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="section demo-section">
+        <div class="container">
+            <div class="section-label">03 / Experience It</div>
+            <h2 class="section-heading">
+                Ready to <span class="italic-accent">Accelerate?</span>
+            </h2>
+
+            <div class="demo-terminal glass-panel">
+                <div class="terminal-header">
+                    <div class="dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="terminal-title">kelp-deal-flow-engine — python</div>
+                </div>
+                <div class="terminal-body" id="typewriter-text">
+                    <!-- JS will type here -->
+                </div>
+            </div>
+
+            <div class="cta-wrapper">
+                <button class="btn-primary big-cta" onclick="window.location.href='/app'">
+                    Launch Platform
+                </button>
+                <p class="cta-sub">Localhost Environment • Secure & Private</p>
+
+                <div class="annotation annotation-cta">
+                    <span class="handwritten">It's ready!</span>
+                    <svg viewBox="0 0 60 60" class="arrow-svg-small">
+                        <!-- Smoother curve -->
+                        <path d="M10,20 Q30,5 50,30" fill="none" stroke="currentColor" stroke-width="2.5"
+                            stroke-linecap="round" />
+                        <!-- Arrowhead -->
+                        <path d="M50,30 L40,32 M50,30 L48,20" fill="none" stroke="currentColor" stroke-width="2.5"
+                            stroke-linecap="round" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>KELP</h3>
+                    <p>Automated Deal Flow Pipeline</p>
+                </div>
+                <div class="footer-links">
+                    <!-- Links -->
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2024 KELP. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/static/ma-animation.js"></script> <!-- Vibrant Background -->
+    <script src="/static/landing.js"></script> <!-- Typewriter only -->
+</body>
+
+</html>
